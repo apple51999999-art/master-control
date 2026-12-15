@@ -42,6 +42,8 @@ footer a{color:var(--brown)}
 <style>
 .browse{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:18px 0 24px;position:sticky;top:0;z-index:2}
 .browse :focus-visible,.buy:focus-visible{outline:3px solid #9D633D;outline-offset:2px}
+.product-option.no-image{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:520px){.product-option.no-image{grid-template-columns:minmax(0,1fr)}.product-option.no-image .buy{grid-column:1;justify-self:start}}
 .browse label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}
 .browse input,.browse select{font:inherit;width:100%;min-width:0;border:1px solid #bba98b;border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
 .browse-fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
