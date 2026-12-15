@@ -47,6 +47,7 @@ footer a{color:var(--brown)}
 .browse-count{font-size:13px;color:#60513e;margin:8px 0 0}
 .video-title{font-size:14px;color:#80502e;font-weight:700;margin:0 0 4px}
 .enhanced .num{display:none}
+.enhanced section > h2,.enhanced section > p,.enhanced .browse-heading,.enhanced .browse-heading + p{display:none}
 [hidden]{display:none!important}
 @media(max-width:520px){.browse-fields{grid-template-columns:1fr}.browse{position:static}}
 </style>
@@ -99,7 +100,7 @@ footer a{color:var(--brown)}
     
 
   
-  <h2>영상별 관련 상품</h2>
+  <h2 class="browse-heading">영상별 관련 상품</h2>
   <p class="small">영상 제목이나 상품 이름으로 관련 상품을 찾아보세요.</p>
   <article class="card recommendation-group">
       <div class="num">P-A</div>
@@ -840,7 +841,8 @@ const names={
 "P003-R3":"차 안의 도구부터 뜻밖의 물건까지, 쓰임새가 궁금하다",
 "P004-R3":"등에 멘 장비부터 빛나는 키보드까지, 이런 발명품이?",
 "P005-R3":"싱크대 청소에 저런 도구까지 쓴다고?",
-"P006-R3":"작은 전기 조리기에 밥을 넣으면?"
+"P006-R3":"작은 전기 조리기에 밥을 넣으면?",
+"P063-R3":"일본 전자기기 가챠, 어떤 제품이 나왔을까?"
 };
 const rules=[
 ["주방·식품",/밥솥|조리|주방|식재료|보관 팁|바나나|아보카도|토마토|빵 보관|양파|전자레인지|컵 안|정수기/],
@@ -857,15 +859,16 @@ const cards=Array.from(document.querySelectorAll('article.card')).map(el=>{
  const category=(rules.find(r=>r[1].test(video+' '+title))||['생활용품'])[0];
  if(names[code]){const p=document.createElement('p');p.className='video-title';p.textContent='영상 · '+video;el.insertBefore(p,el.querySelector('h2'));}
  el.dataset.category=category;
- return {el,category,search:norm(code+' '+video+' '+title+' '+Array.from(el.querySelectorAll('.product-option strong,.kind')).map(x=>x.textContent).join(' '))};
+ return {el,category,eligible:!!el.querySelector('a.buy[href]'),search:norm(code+' '+video+' '+title+' '+Array.from(el.querySelectorAll('.product-option strong,.kind')).map(x=>x.textContent).join(' '))};
 });
 document.body.classList.add('enhanced');
 const input=document.getElementById('product-search'), select=document.getElementById('product-category'), count=document.querySelector('.browse-count');
 function filter(){
  const words=norm(input.value).split(' ').filter(Boolean),cat=select.value;let n=0;
- for(const c of cards){const ok=(!cat||cat===c.category)&&words.every(w=>c.search.includes(w));c.el.hidden=!ok;if(ok)n++;}
+ for(const c of cards){const ok=c.eligible&&(!cat||cat===c.category)&&words.every(w=>c.search.includes(w));c.el.hidden=!ok;if(ok)n++;}
  for(const s of document.querySelectorAll('section'))s.hidden=!s.querySelector('article.card:not([hidden])');
- count.textContent=n ? '영상별 상품 모음 '+n+'개' : '검색 결과가 없습니다. 다른 단어 또는 카테고리를 선택하세요.';
+ for(const c of cards){for(const p of c.el.querySelectorAll(':scope > p.small')){if(/클릭하지 않았|시험하지 않았|확인하지 않았습니다/.test(p.textContent))p.hidden=true;}}
+ count.textContent=n ? '관련 상품 모음 '+n+'개' : '검색 결과가 없습니다. 다른 단어 또는 카테고리를 선택하세요.';
 }
 input.addEventListener('input',filter);select.addEventListener('change',filter);filter();
 })();
